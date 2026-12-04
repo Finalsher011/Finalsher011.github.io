@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ECLYPSE - Advanced Roblox Hub</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        background: '#000000',
+                        'background-secondary': '#050505',
+                        surface: '#0a0a0a',
+                        'surface-elevated': '#111111',
+                        accent: '#FFFFFF',
+                        'text-primary': '#FFFFFF',
+                        'text-secondary': '#A1A1AA',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Outfit', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/studio-freight/lenis@1.0.19/bundled/lenis.min.js"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-lua.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+
+    <style>
+        /* Cursor Customizado */
+        body { cursor: none; background-color: #000; }
+        a, button, input[type="range"], .eclypse-tab, .game-item, .feature-card, .toggle-switch { cursor: none; }
+        pre, code, .code-container { cursor: text !important; }
+        pre *, code * { cursor: text !important; }
+
+        .custom-cursor {
+            position: fixed; top: 0; left: 0; width: 6px; height: 6px;
+            background: #FFFFFF; border-radius: 50%; pointer-events: none; z-index: 9999;
+            transform: translate(-50%, -50%); transition: width 0.2s, height 0.2s, background 0.2s;
+        }
+        .custom-cursor-follower {
+            position: fixed; top: 0; left: 0; width: 28px; height: 28px;
+            border: 1px solid rgba(255, 255, 255, 0.4); border-radius: 50%; pointer-events: none; z-index: 9998;
+            transform: translate(-50%, -50%); transition: width 0.3s, height 0.3s, border-color 0.3s;
+        }
+        .custom-cursor.active { width: 4px; height: 4px; }
+        .custom-cursor-follower.active { width: 44px; height: 44px; border-color: rgba(255, 255, 255, 0.8); background: rgba(255,255,255,0.05); }
+
+        /* Barra de Progresso */
+        #scroll-progress {
+            position: fixed; top: 0; left: 0; height: 2px; background: #FFFFFF;
+            width: 0%; z-index: 9999; box-shadow: 0 0 10px rgba(255,255,255,0.5);
+            transition: width 0.1s ease-out;
+        }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #000; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #FFF; }
+
+        /* Canvas Buraco Negro */
+        #blackhole-canvas {
+            position: fixed; inset: 0; z-index: -2; pointer-events: none;
+        }
+        .bg-overlay {
+            position: fixed; inset: 0; z-index: -1; pointer-events: none;
+            background: radial-gradient(circle at center, transparent 10%, #000 85%);
+        }
+
+        .magnetic-btn {
+            position: relative; overflow: hidden;
+            transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s;
+        }
+        .magnetic-btn::after {
+            content: ''; position: absolute; top: 0; left: -100%; width: 50%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transform: skewX(-25deg); transition: left 0.5s;
+        }
+        .magnetic-btn:hover::after { left: 150%; }
+
+        /* Letreiro Infinito no Hero */
+        .marquee-container {
+            position: absolute; bottom: 20px; left: 0; width: 100%; overflow: hidden;
+            mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+            -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+            opacity: 0.2;
+        }
+        .marquee-track {
+            display: flex; gap: 3rem; width: max-content; animation: marquee 30s linear infinite;
+        }
+        @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+        /* Jogos (Card Flip Vertical) */
+        .carousel-container { overflow: hidden; width: 100%; mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent); -webkit-mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent); padding: 20px 0; }
+        .carousel-track { display: flex; gap: 1.5rem; width: max-content; animation: scrollLeft 50s linear infinite; }
+        .carousel-track:hover { animation-play-state: paused; }
+        @keyframes scrollLeft { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+        .game-item {
+            width: 240px; height: 340px; flex-shrink: 0; perspective: 1000px;
+        }
+        .game-card-inner {
+            position: relative; width: 100%; height: 100%; transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform-style: preserve-3d;
+        }
+        .game-item:hover .game-card-inner { transform: rotateY(180deg); }
+        
+        .game-card-front, .game-card-back {
+            position: absolute; width: 100%; height: 100%; backface-visibility: hidden;
+            background: #0a0a0a; border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px; display: flex; flex-direction: column; overflow: hidden;
+        }
+        .game-card-front { align-items: stretch; }
+        
+        /* Centralização perfeita do verso do card */
+        .game-card-back { 
+            transform: rotateY(180deg); background: #0a0a0a; border-color: rgba(255,255,255,0.15); 
+            padding: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+        }
+
+        .game-thumb { width: 100%; height: 220px; object-fit: cover; border-bottom: 1px solid rgba(255,255,255,0.1); background: #111; }
+        
+        /* Organização das Funções no Card */
+        .game-features { display: flex; flex-direction: column; gap: 10px; width: 100%; align-items: center; }
+        .game-features span { 
+            font-size: 12px; padding: 10px 20px; background: #1a1a1a; 
+            border-radius: 8px; color: #FFF; border: 1px solid #333; 
+            font-weight: 700; text-transform: uppercase; letter-spacing: 1px; width: 100%; text-align: center;
+        }
+
+        /* Features Animation Background */
+        .feature-card { position: relative; overflow: hidden; transition: all 0.4s ease; }
+        .feature-card:hover { border-color: rgba(255, 255, 255, 0.3); }
+        .feature-anim-bg { position: absolute; right: 0; top: 0; bottom: 0; width: 400px; pointer-events: none; z-index: 0; overflow: hidden; opacity: 0; transition: opacity 0.3s; display: flex; align-items: center; justify-content: flex-end; padding-right: 50px; }
+        .feature-card:hover .feature-anim-bg { opacity: 1; }
+        .feature-content { position: relative; z-index: 10; }
+
+        /* Aimbot & ESP Scenes */
+        .aim-scene, .esp-scene { position: relative; width: 220px; height: 220px; display: flex; align-items: center; justify-content: center; }
+        
+        /* Dummy SVG Centralizado */
+        .dummy-svg { width: 80px; height: 160px; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+        
+        /* Aimbot Elements */
+        .aim-crosshair { position: absolute; top: 0; left: 0; width: 30px; height: 30px; border: 1px solid #FFF; border-radius: 50%; opacity: 0; z-index: 5; margin-left: -15px; margin-top: -15px; }
+        .aim-crosshair::before, .aim-crosshair::after { content: ''; position: absolute; background: #FFF; }
+        .aim-crosshair::before { top: 50%; left: 0; width: 100%; height: 1px; }
+        .aim-crosshair::after { top: 0; left: 50%; width: 1px; height: 100%; }
+        .aim-lock-ring { position: absolute; top: 0; left: 0; width: 40px; height: 40px; border: 2px solid #FFF; border-radius: 50%; opacity: 0; box-shadow: 0 0 15px rgba(255,255,255,0.5); z-index: 4; margin-left: -20px; margin-top: -20px; }
+
+        /* ESP Elements */
+        .esp-box { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 90px; height: 170px; border: 1px solid #FFF; opacity: 0; z-index: 1; }
+        .esp-name { position: absolute; top: 15px; left: 50%; transform: translateX(-50%); color: #FFF; font-size: 10px; font-weight: bold; text-shadow: 0 1px 3px #000; white-space: nowrap; opacity: 0; z-index: 6; }
+        .esp-dist { position: absolute; top: 27px; left: 50%; transform: translateX(-50%); color: #bbb; font-size: 9px; text-shadow: 0 1px 3px #000; white-space: nowrap; opacity: 0; z-index: 6; }
+        
+        .esp-health-bg { position: absolute; top: 50%; left: 40px; transform: translateY(-50%); width: 4px; height: 170px; background: #333; border-radius: 2px; overflow: hidden; opacity: 0; z-index: 2; }
+        .esp-health-fill { width: 100%; height: 100%; background: #4ade80; transform-origin: top; transform: scaleY(0); }
+        
+        .esp-tracer { position: absolute; bottom: 0; left: 50%; width: 1px; background: #FFF; opacity: 0; transform-origin: bottom center; transform: rotate(-45deg); z-index: 1; }
+        
+        .esp-skeleton { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 80px; height: 160px; stroke: #FFF; stroke-width: 1.5px; fill: none; stroke-dasharray: 400; stroke-dashoffset: 400; z-index: 6; }
+
+        /* Utility Scene */
+        .util-scene { position: relative; width: 220px; height: 160px; }
+        .mini-ui { width: 100%; height: 100%; background: #0a0a0a; border: 1px solid #333; border-radius: 8px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .mini-ui-header { height: 24px; border-bottom: 1px solid #333; display: flex; align-items: center; padding: 0 8px; gap: 4px; background: #000; }
+        .mini-ui-dot { width: 6px; height: 6px; background: #555; border-radius: 50%; }
+        .mini-ui-body { flex: 1; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+        .mini-ui-row { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #aaa; }
+        .mini-ui-toggle { width: 28px; height: 14px; background: #222; border-radius: 7px; position: relative; border: 1px solid #333; }
+        .mini-ui-toggle::after { content: ''; position: absolute; top: 2px; left: 2px; width: 8px; height: 8px; background: #555; border-radius: 50%; transition: all 0.3s; }
+        .mini-ui-toggle.on { background: #FFF; border-color: #FFF; }
+        .mini-ui-toggle.on::after { left: 16px; background: #000; }
+
+        /* ===== ECLYPSE INTERACTIVE UI ===== */
+        .eclypse-ui {
+            width: 540px; background: #0a0a0a; border: 1px solid #2c2c2c; border-radius: 12px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8), 0 0 0 1px rgba(255,255,255,0.05);
+            overflow: hidden; font-family: 'Inter', sans-serif; user-select: none;
+            position: relative; transform-style: preserve-3d;
+        }
+        .eclypse-titlebar { height: 44px; background: #000000; display: flex; align-items: center; padding: 0 16px; border-bottom: 1px solid #2c2c2c; position: relative; cursor: grab; }
+        .eclypse-titlebar:active { cursor: grabbing; }
+        .eclypse-dots { display: flex; gap: 6px; }
+        .eclypse-dots span { width: 10px; height: 10px; border-radius: 50%; background: #333; }
+        .eclypse-title { position: absolute; left: 50%; transform: translateX(-50%); font-size: 11px; font-weight: 600; color: #888; letter-spacing: 2px; font-family: monospace; }
+        
+        .eclypse-body { display: flex; height: 380px; background: #0d0d0d; }
+        .eclypse-sidebar { width: 140px; background: #050505; border-right: 1px solid #2c2c2c; padding: 12px; display: flex; flex-direction: column; gap: 4px; overflow-y: auto; }
+        .eclypse-sidebar::-webkit-scrollbar { width: 0px; }
+        
+        .eclypse-tab { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 6px; color: #9696A0; font-size: 13px; font-weight: 500; transition: all 0.2s; }
+        .eclypse-tab i { font-size: 18px; }
+        .eclypse-tab:hover { background: rgba(255,255,255,0.03); color: #fff; }
+        .eclypse-tab.active { background: rgba(255, 255, 255, 0.1); color: #fff; border-left: 2px solid #FFF; }
+        
+        .eclypse-content { flex: 1; padding: 16px; overflow-y: auto; }
+        .eclypse-content::-webkit-scrollbar { width: 4px; }
+        .eclypse-content::-webkit-scrollbar-thumb { background: #333; border-radius: 2px; }
+        
+        .eclypse-tab-pane { display: none; grid-template-columns: 1fr 1fr; gap: 12px; animation: fadeIn 0.3s ease; }
+        .eclypse-tab-pane.active { display: grid; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        .eclypse-card { background: #121212; border: 1px solid #2c2c2c; border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 8px; transition: border-color 0.2s; }
+        .eclypse-card:hover { border-color: #555; }
+        .eclypse-card-title { font-size: 12px; color: #fff; font-weight: 500; display: flex; justify-content: space-between; align-items: center; }
+        .eclypse-card-title span { font-size: 10px; color: #9696A0; font-family: monospace; }
+        
+        .eclypse-slider-wrapper { position: relative; width: 100%; height: 16px; display: flex; align-items: center; }
+        .eclypse-slider { -webkit-appearance: none; width: 100%; height: 6px; background: #202020; border-radius: 3px; outline: none; transition: background 0.2s; }
+        .eclypse-slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 14px; height: 14px; border-radius: 50%; background: #fff; cursor: none; box-shadow: 0 0 10px rgba(255,255,255,0.3); transition: transform 0.1s; }
+        .eclypse-slider::-webkit-slider-thumb:hover { transform: scale(1.2); box-shadow: 0 0 15px rgba(255, 255, 255, 0.5); }
+        .eclypse-slider::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #fff; cursor: none; border: none; box-shadow: 0 0 10px rgba(255,255,255,0.3); transition: transform 0.1s; }
+        
+        .eclypse-toggle { display: flex; align-items: center; justify-content: space-between; }
+        .toggle-switch { width: 36px; height: 20px; background: #202020; border-radius: 10px; position: relative; transition: background 0.3s; cursor: none; border: 1px solid #2c2c2c; }
+        .toggle-switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; background: #9696A0; border-radius: 50%; transition: all 0.3s; }
+        .toggle-switch.active { background: rgba(255, 255, 255, 0.2); border-color: #FFF; }
+        .toggle-switch.active::after { left: 18px; background: #FFF; box-shadow: 0 0 8px #FFF; }
+
+        pre[class*="language-"] { margin: 0; padding: 1.5rem; background: transparent !important; }
+        code[class*="language-"] { font-family: 'Fira Code', monospace; font-size: 0.9rem; text-shadow: none; }
+        
+        h1 { font-size: clamp(3rem, 8vw, 7rem); }
+        h2 { font-size: clamp(2rem, 5vw, 4rem); }
+    </style>
+</head>
+<body class="bg-background text-text-primary font-sans antialiased overflow-x-hidden selection:bg-white selection:text-black">
+    
+    <div id="scroll-progress"></div>
+
+    <div class="custom-cursor" id="cursor"></div>
+    <div class="custom-cursor-follower" id="cursor-follower"></div>
+
+    <canvas id="blackhole-canvas"></canvas>
+    <div class="bg-overlay"></div>
+
+    <!-- HEADER -->
+    <header class="fixed top-0 w-full z-40 transition-all duration-500 border-b border-white/5 bg-background/80 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+            
+            <a href="#" class="flex items-center gap-3 group">
+                <svg width="42" height="42" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" class="group-hover:scale-105 transition-transform duration-300">
+                    <path d="M50 10C27.9086 10 10 27.9086 10 50C10 72.0914 27.9086 90 50 90C72.0914 90 90 72.0914 90 50" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+                    <path d="M50 25 L53.5 46.5 L75 50 L53.5 53.5 L50 75 L46.5 53.5 L25 50 L46.5 46.5 Z" fill="white"/>
+                </svg>
+                <span class="font-display font-extrabold text-2xl tracking-[0.15em] text-white mt-1">ECLYPSE</span>
+            </a>
+            
+            <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-text-secondary">
+                <a href="#home" class="hover:text-white transition-colors">Home</a>
+                <a href="#games" class="hover:text-white transition-colors">Games</a>
+                <a href="#features" class="hover:text-white transition-colors">Features</a>
+                <a href="#loader" class="hover:text-white transition-colors">Loader</a>
+                <a href="#faq" class="hover:text-white transition-colors">FAQ</a>
+            </nav>
+
+            <div class="flex items-center gap-4">
+                <a href="https://discord.gg/YyV2WkWTKc" target="_blank" rel="noopener noreferrer" class="text-text-secondary hover:text-white transition-colors hidden sm:block hover:scale-110 transform duration-200">
+                    <i class="ph ph-discord-logo text-2xl"></i>
+                </a>
+                <a href="#loader" class="magnetic-btn bg-white text-black px-6 py-2.5 rounded-full font-semibold text-sm hover:bg-gray-200 transition-all duration-300 shadow-[0_0_15px_rgba(255,255,255,0.2)]">
+                    Get Script
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section id="home" class="relative min-h-screen flex items-center pt-20 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-6 relative z-20 w-full grid lg:grid-cols-2 gap-12 items-center">
+            <div class="hero-text relative z-20">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 mb-6 fade-up">
+                    <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                    <span class="text-xs font-medium tracking-wider text-text-secondary uppercase">Live: 12,450 Users Online</span>
+                </div>
+                
+                <h1 class="font-display font-extrabold leading-[0.9] tracking-tighter mb-6 mask-text text-transparent bg-clip-text bg-gradient-to-b from-white to-gray-500">
+                    BEYOND<br>THE ECLYPSE
+                </h1>
+                
+                <p class="text-text-secondary text-lg max-w-lg mb-8 fade-up">
+                    Domine a experiência com o hub mais avançado já criado. Visuais precisos, controle absoluto e uma interface premium desenhada para performance extrema.
+                </p>
+
+                <div class="flex flex-col sm:flex-row gap-4 fade-up">
+                    <a href="#loader" class="magnetic-btn flex items-center justify-center gap-2 bg-white text-black px-8 py-4 rounded-full font-bold shadow-[0_0_20px_rgba(255,255,255,0.2)] hover:bg-gray-200">
+                        <i class="ph ph-download-simple text-xl"></i> Load Script
+                    </a>
+                    <a href="https://discord.gg/YyV2WkWTKc" target="_blank" rel="noopener noreferrer" class="magnetic-btn flex items-center justify-center gap-2 bg-surface border border-white/20 text-white px-8 py-4 rounded-full font-semibold hover:bg-surface-elevated">
+                        <i class="ph ph-discord-logo text-xl"></i> Join Discord
+                    </a>
+                </div>
+            </div>
+
+            <!-- PAINEL INTERATIVO ECLYPSE -->
+            <div class="hidden lg:flex relative perspective-1000 fade-up justify-center" id="ui-container">
+                <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[80%] h-[80%] bg-white/5 blur-[80px] rounded-full z-0 animate-pulse"></div>
+                
+                <div class="eclypse-ui relative z-10" id="uiWindow">
+                    <div class="eclypse-titlebar" id="dragHandle">
+                        <div class="eclypse-dots"><span></span><span></span><span></span></div>
+                        <div class="eclypse-title">ECLYPSE V43</div>
+                    </div>
+                    
+                    <div class="eclypse-body">
+                        <div class="eclypse-sidebar">
+                            <div class="eclypse-tab active" data-target="main"><i class="ph ph-house"></i> Main</div>
+                            <div class="eclypse-tab" data-target="rage"><i class="ph ph-crosshair"></i> Rage</div>
+                            <div class="eclypse-tab" data-target="legit"><i class="ph ph-shield"></i> Legit</div>
+                            <div class="eclypse-tab" data-target="visuals"><i class="ph ph-eye"></i> Visuals</div>
+                            <div class="eclypse-tab" data-target="misc"><i class="ph ph-gear"></i> Misc</div>
+                        </div>
+                        
+                        <div class="eclypse-content">
+                            <!-- MAIN TAB -->
+                            <div class="eclypse-tab-pane active" id="tab-main">
+                                <div class="eclypse-card">
+                                    <div class="eclypse-card-title">Ragebot <span id="val-ragebot">100%</span></div>
+                                    <div class="eclypse-slider-wrapper">
+                                        <input type="range" class="eclypse-slider" min="0" max="100" value="100" oninput="document.getElementById('val-ragebot').innerText = this.value + '%'">
+                                    </div>
+                                </div>
+                                <div class="eclypse-card">
+                                    <div class="eclypse-card-title">Silent Aim <span id="val-silent">100%</span></div>
+                                    <div class="eclypse-slider-wrapper">
+                                        <input type="range" class="eclypse-slider" min="0" max="100" value="100" oninput="document.getElementById('val-silent').innerText = this.value + '%'">
+                                    </div>
+                                </div>
+                                <div class="eclypse-card">
+                                    <div class="eclypse-card-title">Box ESP <span id="val-box">100%</span></div>
+                                    <div class="eclypse-slider-wrapper">
+                                        <input type="range" class="eclypse-slider" min="0" max="100" value="100" oninput="document.getElementById('val-box').innerText = this.value + '%'">
+                                    </div>
+                                </div>
+                                <div class="eclypse-card">
+                                    <div class="eclypse-card-title">Tracers <span id="val-tracers">20%</span></div>
+                                    <div class="eclypse-slider-wrapper">
+                                        <input type="range" class="eclypse-slider" min="0" max="100" value="20" oninput="document.getElementById('val-tracers').innerText = this.value + '%'">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- RAGE TAB -->
+                            <div class="eclypse-tab-pane" id="tab-rage">
+                                <div class="eclypse-card">
+                                    <div class="eclypse-card-title">Field of View</div>
+                                    <div class="eclypse-slider-wrapper"><input type="range" class="eclypse-slider" min="0" max="100" value="60"></div>
+                                </div>
+                                <div class="eclypse-card">
+                                    <div class="eclypse-card-title">Hitbox Expander</div>
+                                    <div class="eclypse-slider-wrapper"><input type="range" class="eclypse-slider" min="0" max="100" value="80"></div>
+                                </div>
+                                <div class="eclypse-card eclypse-toggle">
+                                    <div class="eclypse-card-title">Auto Shoot</div>
+                                    <div class="toggle-switch active"></div>
+                                </div>
+                                <div class="eclypse-card">
+                                    <div class="eclypse-card-title">Prediction</div>
+                                    <div class="eclypse-slider-wrapper"><input type="range" class="eclypse-slider" min="0" max="100" value="40"></div>
+                                </div>
+                            </div>
+
+                            <!-- LEGIT TAB -->
+                            <div class="eclypse-tab-pane" id="tab-legit">
+                                <div class="eclypse-card col-span-2">
+                                    <div class="eclypse-card-title">Smoothing</div>
+                                    <div class="eclypse-slider-wrapper"><input type="range" class="eclypse-slider" min="0" max="100" value="50"></div>
+                                </div>
+                                <div class="eclypse-card col-span-2">
+                                    <div class="eclypse-card-title">Humanization</div>
+                                    <div class="eclypse-slider-wrapper"><input type="range" class="eclypse-slider" min="0" max="100" value="90"></div>
+                                </div>
+                            </div>
+
+                            <!-- VISUALS TAB -->
+                            <div class="eclypse-tab-pane" id="tab-visuals">
+                                <div class="eclypse-card">
+                                    <div class="eclypse-card-title">Skeleton ESP</div>
+                                    <div class="eclypse-slider-wrapper"><input type="range" class="eclypse-slider" min="0" max="100" value="100"></div>
+                                </div>
+                                <div class="eclypse-card">
+                                    <div class="eclypse-card-title">Item ESP</div>
+                                    <div class="eclypse-slider-wrapper"><input type="range" class="eclypse-slider" min="0" max="100" value="100"></div>
+                                </div>
+                                <div class="eclypse-card">
+                                    <div class="eclypse-card-title">Fullbright</div>
+                                    <div class="eclypse-slider-wrapper"><input type="range" class="eclypse-slider" min="0" max="100" value="100"></div>
+                                </div>
+                                <div class="eclypse-card">
+                                    <div class="eclypse-card-title">Health Bars</div>
+                                    <div class="eclypse-slider-wrapper"><input type="range" class="eclypse-slider" min="0" max="100" value="100"></div>
+                                </div>
+                            </div>
+
+                            <!-- MISC TAB -->
+                            <div class="eclypse-tab-pane" id="tab-misc">
+                                <div class="eclypse-card eclypse-toggle">
+                                    <div class="eclypse-card-title">Speed Hack</div>
+                                    <div class="toggle-switch"></div>
+                                </div>
+                                <div class="eclypse-card eclypse-toggle">
+                                    <div class="eclypse-card-title">Fly</div>
+                                    <div class="toggle-switch"></div>
+                                </div>
+                                <div class="eclypse-card eclypse-toggle">
+                                    <div class="eclypse-card-title">Noclip</div>
+                                    <div class="toggle-switch active"></div>
+                                </div>
+                                <div class="eclypse-card eclypse-toggle">
+                                    <div class="eclypse-card-title">Anti-Void</div>
+                                    <div class="toggle-switch active"></div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Letreiro de Jogos no Fundo do Hero -->
+        <div class="marquee-container">
+            <div class="marquee-track text-4xl font-display font-black text-transparent uppercase tracking-widest" style="-webkit-text-stroke: 1px rgba(255,255,255,0.2);">
+                <span>FPS ARENA</span><span>UM TOQUE</span><span>ARENA DE COMBATE</span><span>BLOXSTRIKE</span><span>HYPERSHOT</span>
+                <span>FPS ARENA</span><span>UM TOQUE</span><span>ARENA DE COMBATE</span><span>BLOXSTRIKE</span><span>HYPERSHOT</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- STATS -->
+    <section class="py-12 border-t border-b border-white/5 bg-black/50 backdrop-blur-md relative z-20">
+        <div class="max-w-7xl mx-auto px-6 grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+            <div class="flex flex-col items-center justify-center gap-2">
+                <i class="ph ph-shield-check text-3xl text-white mb-2"></i>
+                <h3 class="font-display font-bold text-lg text-white">Indetectável</h3>
+                <p class="text-xs text-text-secondary uppercase tracking-wider">Bypass de Última Geração</p>
+            </div>
+            <div class="flex flex-col items-center justify-center gap-2">
+                <i class="ph ph-lightning text-3xl text-white mb-2"></i>
+                <h3 class="font-display font-bold text-lg text-white">Otimizado</h3>
+                <p class="text-xs text-text-secondary uppercase tracking-wider">Zero Lag e Performance</p>
+            </div>
+            <div class="flex flex-col items-center justify-center gap-2">
+                <i class="ph ph-users text-3xl text-white mb-2"></i>
+                <h3 class="font-display font-bold text-lg text-white">Comunidade</h3>
+                <p class="text-xs text-text-secondary uppercase tracking-wider">Suporte 24/7 no Discord</p>
+            </div>
+            <div class="flex flex-col items-center justify-center gap-2">
+                <i class="ph ph-arrows-clockwise text-3xl text-white mb-2"></i>
+                <h3 class="font-display font-bold text-lg text-white">Updates</h3>
+                <p class="text-xs text-text-secondary uppercase tracking-wider">Atualizações Semanais</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- SUPPORTED GAMES -->
+    <section id="games" class="py-24 relative z-20">
+        <div class="max-w-7xl mx-auto px-6 mb-12">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+                <div>
+                    <h2 class="text-white font-semibold tracking-widest uppercase text-sm mb-4 reveal">Supported Games</h2>
+                    <h3 class="font-display font-bold leading-tight reveal text-white">Jogos Otimizados.</h3>
+                </div>
+                <p class="text-text-secondary max-w-md reveal text-sm">
+                    Passe o mouse sobre o jogo para ver as funções e o status do <strong class="text-white">Bypass Anti-Detect</strong>.
+                </p>
+            </div>
+        </div>
+        <div class="carousel-container relative">
+            <div class="carousel-track" id="carouselTrack"></div>
+        </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section id="features" class="py-24 relative z-20 bg-background-secondary border-t border-b border-white/5">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="mb-16 text-center">
+                <h2 class="text-white font-semibold tracking-widest uppercase text-sm mb-4 reveal">Features</h2>
+                <h3 class="font-display font-bold leading-tight reveal text-white">Poder absoluto.</h3>
+            </div>
+
+            <div class="flex flex-col gap-6">
+                <!-- Aimbot -->
+                <div class="feature-card flex flex-col md:flex-row items-center gap-8 bg-[#0a0a0a] border border-white/10 rounded-2xl p-8 reveal group">
+                    <div class="feature-anim-bg">
+                        <div class="aim-scene" id="aim-scene">
+                            <!-- Dummy SVG -->
+                            <svg class="dummy-svg" viewBox="0 0 100 200">
+                                <circle cx="50" cy="30" r="18" fill="#222" stroke="#555" stroke-width="2"/>
+                                <rect x="30" y="55" width="40" height="60" rx="5" fill="#222" stroke="#555" stroke-width="2"/>
+                                <rect x="10" y="55" width="15" height="50" rx="5" fill="#222" stroke="#555" stroke-width="2"/>
+                                <rect x="75" y="55" width="15" height="50" rx="5" fill="#222" stroke="#555" stroke-width="2"/>
+                                <rect x="30" y="120" width="15" height="60" rx="5" fill="#222" stroke="#555" stroke-width="2"/>
+                                <rect x="55" y="120" width="15" height="60" rx="5" fill="#222" stroke="#555" stroke-width="2"/>
+                            </svg>
+                            
+                            <!-- Animação -->
+                            <div class="aim-crosshair" id="aim-crosshair"></div>
+                            <div class="aim-lock-ring" id="aim-lock-ring"></div>
+                        </div>
+                    </div>
+                    <div class="feature-content w-full md:w-1/4 flex justify-center">
+                        <div class="w-24 h-24 rounded-2xl bg-white/5 flex items-center justify-center group-hover:scale-110 transition-transform duration-300 border border-white/5 group-hover:border-white/20">
+                            <i class="ph ph-crosshair text-5xl text-white"></i>
+                        </div>
+                    </div>
+                    <div class="feature-content w-full md:w-3/4">
+                        <h4 class="font-display font-bold text-2xl text-white mb-3">Aimbot & Combat</h4>
+                        <p class="text-text-secondary mb-4">Precisão cirúrgica com Silent Aim, Triggerbot, FOV Circle, Predição de movimento e muito mais. Ajuste o Hitbox para dominar qualquer partida.</p>
+                        <div class="flex flex-wrap gap-2 feature-tags">
+                            <span class="px-3 py-1 bg-white/5 rounded-md text-xs text-gray-300 border border-white/5 transition-colors duration-500 tag-aim">Silent Aim</span>
+                            <span class="px-3 py-1 bg-white/5 rounded-md text-xs text-gray-300 border border-white/5 transition-colors duration-500 tag-aim">Triggerbot</span>
+                            <span class="px-3 py-1 bg-white/5 rounded-md text-xs text-gray-300 border border-white/5 transition-colors duration-500 tag-aim">Hitbox Expander</span>
+                            <span class="px-3 py-1 bg-white/5 rounded-md text-xs text-gray-300 border border-white/5 transition-colors duration-500 tag-aim">No Recoil</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Visuals -->
+                <div class="feature-card flex flex-col md:flex-row items-center gap-8 bg-[#0a0a0a] border border-white/10 rounded-2xl p-8 reveal group">
+                    <div class="feature-anim-bg">
+                        <div class="esp-scene">
+                            <!-- Dummy SVG -->
+                            <svg class="dummy-svg" viewBox="0 0 100 200">
+                                <circle cx="50" cy="30" r="18" fill="#222" stroke="#555" stroke-width="2"/>
+                                <rect x="30" y="55" width="40" height="60" rx="5" fill="#222" stroke="#555" stroke-width="2"/>
+                                <rect x="10" y="55" width="15" height="50" rx="5" fill="#222" stroke="#555" stroke-width="2"/>
+                                <rect x="75" y="55" width="15" height="50" rx="5" fill="#222" stroke="#555" stroke-width="2"/>
+                                <rect x="30" y="120" width="15" height="60" rx="5" fill="#222" stroke="#555" stroke-width="2"/>
+                                <rect x="55" y="120" width="15" height="60" rx="5" fill="#222" stroke="#555" stroke-width="2"/>
+                            </svg>
+
+                            <!-- ESP Elements -->
+                            <div class="esp-tracer"></div>
+                            <div class="esp-box"></div>
+                            <div class="esp-name">PlayerName</div>
+                            <div class="esp-dist">[50m]</div>
+                            
+                            <div class="esp-health-bg"><div class="esp-health-fill"></div></div>
+                            
+                            <!-- Skeleton SVG (Alinhado perfeitamente) -->
+                            <svg class="esp-skeleton" viewBox="0 0 100 200">
+                                <line x1="50" y1="48" x2="50" y2="55" /> <!-- Pescoço -->
+                                <line x1="50" y1="55" x2="50" y2="115" /> <!-- Coluna -->
+                                <line x1="50" y1="65" x2="17" y2="95" /> <!-- Braço Esq -->
+                                <line x1="50" y1="65" x2="83" y2="95" /> <!-- Braço Dir -->
+                                <line x1="50" y1="115" x2="37" y2="180" /> <!-- Perna Esq -->
+                                <line x1="50" y1="115" x2="63" y2="180" /> <!-- Perna Dir -->
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="feature-content w-full md:w-1/4 flex justify-center">
+                        <div class="w-24 h-24 rounded-2xl bg-white/5 flex items-center justify-center group-hover:scale-110 transition-transform duration-300 border border-white/5 group-hover:border-white/20">
+                            <i class="ph ph-eye text-5xl text-white"></i>
+                        </div>
+                    </div>
+                    <div class="feature-content w-full md:w-3/4">
+                        <h4 class="font-display font-bold text-2xl text-white mb-3">Visuals & ESP</h4>
+                        <p class="text-text-secondary mb-4">Veja tudo antes de acontecer. Box ESP, Nomes, Tracers, Health Bars, Skeleton e destaque de itens no chão com máxima performance.</p>
+                        <div class="flex flex-wrap gap-2 feature-tags">
+                            <span class="px-3 py-1 bg-white/5 rounded-md text-xs text-gray-300 border border-white/5 transition-colors duration-500 tag-vis">Box ESP</span>
+                            <span class="px-3 py-1 bg-white/5 rounded-md text-xs text-gray-300 border border-white/5 transition-colors duration-500 tag-vis">Skeleton</span>
+                            <span class="px-3 py-1 bg-white/5 rounded-md text-xs text-gray-300 border border-white/5 transition-colors duration-500 tag-vis">Item ESP</span>
+                            <span class="px-3 py-1 bg-white/5 rounded-md text-xs text-gray-300 border border-white/5 transition-colors duration-500 tag-vis">Fullbright</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Utility -->
+                <div class="feature-card flex flex-col md:flex-row items-center gap-8 bg-[#0a0a0a] border border-white/10 rounded-2xl p-8 reveal group">
+                    <div class="feature-anim-bg">
+                        <div class="util-scene">
+                            <div class="mini-ui">
+                                <div class="mini-ui-header"><div class="mini-ui-dot"></div><div class="mini-ui-dot"></div><div class="mini-ui-dot"></div></div>
+                                <div class="mini-ui-body">
+                                    <div class="mini-ui-row"><span>Speed Hack</span><div class="mini-ui-toggle"></div></div>
+                                    <div class="mini-ui-row"><span>Fly</span><div class="mini-ui-toggle"></div></div>
+                                    <div class="mini-ui-row"><span>Noclip</span><div class="mini-ui-toggle"></div></div>
+                                    <div class="mini-ui-row"><span>Anti-Void</span><div class="mini-ui-toggle"></div></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="feature-content w-full md:w-1/4 flex justify-center">
+                        <div class="w-24 h-24 rounded-2xl bg-white/5 flex items-center justify-center group-hover:scale-110 transition-transform duration-300 border border-white/5 group-hover:border-white/20">
+                            <i class="ph ph-gear text-5xl text-white"></i>
+                        </div>
+                    </div>
+                    <div class="feature-content w-full md:w-3/4">
+                        <h4 class="font-display font-bold text-2xl text-white mb-3">Utility & Exploits</h4>
+                        <p class="text-text-secondary mb-4">Controle total do jogo. Speed Hack, Fly, Noclip, Anti-Void, Anti-Fling, Bhop e ferramentas de desenvolvimento em tempo real.</p>
+                        <div class="flex flex-wrap gap-2 feature-tags">
+                            <span class="px-3 py-1 bg-white/5 rounded-md text-xs text-gray-300 border border-white/5 transition-colors duration-500 tag-util">Speed</span>
+                            <span class="px-3 py-1 bg-white/5 rounded-md text-xs text-gray-300 border border-white/5 transition-colors duration-500 tag-util">Fly</span>
+                            <span class="px-3 py-1 bg-white/5 rounded-md text-xs text-gray-300 border border-white/5 transition-colors duration-500 tag-util">Noclip</span>
+                            <span class="px-3 py-1 bg-white/5 rounded-md text-xs text-gray-300 border border-white/5 transition-colors duration-500 tag-util">Bhop</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SCRIPT LOADER -->
+    <section id="loader" class="py-24 relative z-20">
+        <div class="max-w-4xl mx-auto px-6">
+            <div class="text-center mb-12">
+                <h2 class="text-white font-semibold tracking-widest uppercase text-sm mb-4 reveal">Script Loader</h2>
+                <h3 class="font-display font-bold leading-tight reveal">Pronto para dominar?</h3>
+            </div>
+
+            <div class="bg-[#0a0a0a] border border-white/10 rounded-2xl overflow-hidden shadow-2xl reveal relative">
+                <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-white to-transparent opacity-50"></div>
+                
+                <div class="flex items-center justify-between px-6 py-4 border-b border-white/5 bg-[#0d0d0d]">
+                    <div class="flex items-center gap-2">
+                        <i class="ph ph-file-code text-text-secondary text-xl"></i>
+                        <span class="text-sm font-mono text-text-secondary">eclypse43.lua</span>
+                    </div>
+                    <button id="copyBtn" class="magnetic-btn flex items-center gap-2 text-xs font-medium bg-white/5 hover:bg-white/10 text-white px-4 py-2 rounded-md transition-colors border border-white/5">
+                        <i class="ph ph-copy"></i> <span>Copiar</span>
+                    </button>
+                </div>
+
+                <div class="relative p-6 overflow-x-auto text-sm font-mono leading-relaxed code-container">
+                    <div class="absolute left-0 top-6 bottom-6 w-12 flex flex-col items-end pr-4 text-text-secondary/30 select-none border-r border-white/5">
+                        <span>1</span>
+                    </div>
+                    <pre class="pl-8"><code class="language-lua" id="luaCode">loadstring(game:HttpGet("https://raw.githubusercontent.com/Finalsher011/Eclypse/refs/heads/main/eclypse40.lua"))()</code></pre>
+                </div>
+
+                <div class="px-6 py-4 bg-[#0d0d0d] border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="flex items-center gap-2 text-xs text-text-secondary">
+                        <i class="ph ph-shield-check text-green-500 text-lg"></i>
+                        <span>Verificado e Seguro</span>
+                    </div>
+                    <a href="https://discord.gg/YyV2WkWTKc" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 text-sm font-medium text-white hover:text-gray-300 transition-colors">
+                        <i class="ph ph-discord-logo text-lg"></i> Suporte via Discord
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="py-24 relative z-20 bg-background-secondary border-t border-b border-white/5">
+        <div class="max-w-3xl mx-auto px-6">
+            <div class="text-center mb-12">
+                <h2 class="text-white font-semibold tracking-widest uppercase text-sm mb-4 reveal">FAQ</h2>
+                <h3 class="font-display font-bold leading-tight reveal">Perguntas Frequentes.</h3>
+            </div>
+
+            <div class="space-y-4">
+                <div class="bg-surface border border-white/5 rounded-xl p-6 reveal transition-colors hover:border-white/20">
+                    <h4 class="font-bold text-white mb-2 flex items-center justify-between">
+                        O script é detectável?
+                        <i class="ph ph-shield-check text-green-500 text-xl"></i>
+                    </h4>
+                    <p class="text-sm text-text-secondary">Não. Nosso sistema exclusivo de Bypass Anti-Detect ofusca o código e impede que os sistemas anti-cheat do Roblox detectem a execução.</p>
+                </div>
+                <div class="bg-surface border border-white/5 rounded-xl p-6 reveal transition-colors hover:border-white/20">
+                    <h4 class="font-bold text-white mb-2">Funciona em celular (Android/iOS)?</h4>
+                    <p class="text-sm text-text-secondary">Sim, a interface é totalmente responsiva e otimizada para executors mobile como Delta, Fluxus ou Arceus X.</p>
+                </div>
+                <div class="bg-surface border border-white/5 rounded-xl p-6 reveal transition-colors hover:border-white/20">
+                    <h4 class="font-bold text-white mb-2">O script é gratuito?</h4>
+                    <p class="text-sm text-text-secondary">O ECLYPSE possui uma versão base totalmente gratuita e funções Premium que podem ser adquiridas no servidor do Discord.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer id="community" class="relative pt-24 pb-12 overflow-hidden bg-[#020202]">
+        <div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-white/5 blur-[100px] rounded-full pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-6 relative z-10">
+            <div class="bg-gradient-to-r from-surface to-background-secondary border border-white/10 rounded-3xl p-10 md:p-16 text-center mb-20 reveal relative overflow-hidden group">
+                <div class="absolute inset-0 bg-white/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                <h2 class="font-display font-bold mb-6 text-white text-3xl">Junte-se à Comunidade</h2>
+                <p class="text-text-secondary max-w-xl mx-auto mb-10">Fique por dentro de todas as atualizações, tire dúvidas e interaja com outros usuários no servidor oficial.</p>
+                <a href="https://discord.gg/YyV2WkWTKc" target="_blank" rel="noopener noreferrer" class="magnetic-btn inline-flex items-center gap-3 bg-[#5865F2] hover:bg-[#4752C4] text-white px-8 py-4 rounded-full font-semibold shadow-[0_0_20px_rgba(88,101,242,0.3)]">
+                    <i class="ph ph-discord-logo text-2xl"></i> Entrar no Discord
+                </a>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8 mb-16">
+                <div>
+                    <h4 class="font-display font-bold text-white mb-4">Produto</h4>
+                    <ul class="space-y-2 text-sm text-text-secondary">
+                        <li><a href="#games" class="hover:text-white transition-colors">Supported Games</a></li>
+                        <li><a href="#loader" class="hover:text-white transition-colors">Script Loader</a></li>
+                        <li><a href="#features" class="hover:text-white transition-colors">Features</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-display font-bold text-white mb-4">Suporte</h4>
+                    <ul class="space-y-2 text-sm text-text-secondary">
+                        <li><a href="https://discord.gg/YyV2WkWTKc" target="_blank" class="hover:text-white transition-colors">Central de Ajuda (Discord)</a></li>
+                        <li><a href="#faq" class="hover:text-white transition-colors">FAQ / Dúvidas</a></li>
+                        <li><a href="https://discord.gg/YyV2WkWTKc" target="_blank" class="hover:text-white transition-colors">Status da Rede</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-display font-bold text-white mb-4">Comunidade</h4>
+                    <ul class="space-y-2 text-sm text-text-secondary">
+                        <li><a href="https://discord.gg/YyV2WkWTKc" target="_blank" class="hover:text-white transition-colors">Servidor Discord</a></li>
+                        <li><a href="#home" class="hover:text-white transition-colors">Rankings Globais</a></li>
+                        <li><a href="#home" class="hover:text-white transition-colors">Dashboard do Usuário</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-display font-bold text-white mb-4">Legal</h4>
+                    <ul class="space-y-2 text-sm text-text-secondary">
+                        <li><a href="#" class="hover:text-white transition-colors">Termos de Serviço</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Política de Privacidade</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Reembolsos</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-text-secondary border-t border-white/5 pt-8">
+                <p>&copy; 2024 ECLYPSE. Todos os direitos reservados. By Finalsher.</p>
+                <div class="flex items-center gap-4">
+                    <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span> All systems operational</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // === FUNDO BURACO NEGRO ===
+        const canvas = document.getElementById('blackhole-canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height, cx, cy;
+        let particles = [];
+        let planets = [];
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            cx = width / 2;
+            cy = height / 2;
+            initParticles();
+        }
+
+        class Particle {
+            constructor() { this.reset(); }
+            reset() {
+                this.angle = Math.random() * Math.PI * 2;
+                this.radius = Math.random() * 400 + 60;
+                this.speed = (Math.random() * 0.02 + 0.005) * (1 + (400 - this.radius) / 200);
+                this.size = Math.random() * 1.5 + 0.5;
+                this.opacity = Math.random() * 0.7 + 0.1;
+            }
+            update() {
+                this.angle += this.speed;
+                this.radius -= 0.5;
+                if (this.radius < 50) this.reset();
+            }
+            draw() {
+                const x = cx + Math.cos(this.angle) * this.radius;
+                const y = cy + Math.sin(this.angle) * this.radius * 0.35;
+                ctx.beginPath(); ctx.arc(x, y, this.size, 0, Math.PI * 2); 
+                ctx.fillStyle = `rgba(255, 255, 255, ${this.opacity})`; 
+                ctx.fill();
+            }
+        }
+
+        class Planet {
+            constructor() { this.reset(); }
+            reset() {
+                const edge = Math.floor(Math.random() * 4);
+                if (edge === 0) { this.x = Math.random() * width; this.y = -100; }
+                else if (edge === 1) { this.x = width + 100; this.y = Math.random() * height; }
+                else if (edge === 2) { this.x = Math.random() * width; this.y = height + 100; }
+                else { this.x = -100; this.y = Math.random() * height; }
+                
+                this.type = ['Earth', 'Jupiter', 'Saturn', 'Uranus', 'Mars'][Math.floor(Math.random() * 5)];
+                
+                if(this.type === 'Jupiter') this.size = Math.random() * 8 + 10; 
+                else if(this.type === 'Saturn') this.size = Math.random() * 6 + 8; 
+                else this.size = Math.random() * 4 + 6; 
+
+                this.speed = Math.random() * 0.8 + 0.5; 
+                this.angle = Math.atan2(cy - this.y, cx - this.x);
+                this.trail = [];
+                this.rotation = Math.random() * Math.PI;
+            }
+            update() {
+                this.speed += 0.01; 
+                this.x += Math.cos(this.angle) * this.speed;
+                this.y += Math.sin(this.angle) * this.speed;
+                this.rotation += 0.01;
+                
+                this.trail.push({x: this.x, y: this.y});
+                if(this.trail.length > 15) this.trail.shift();
+
+                const dist = Math.hypot(this.x - cx, this.y - cy);
+                if (dist < 60) this.reset();
+            }
+            draw() {
+                ctx.beginPath();
+                if (this.trail.length > 0) {
+                    ctx.moveTo(this.trail[0].x, this.trail[0].y);
+                    for (let i = 1; i < this.trail.length; i++) ctx.lineTo(this.trail[i].x, this.trail[i].y);
+                }
+                ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+                ctx.lineWidth = this.size / 3;
+                ctx.stroke();
+
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.rotation);
+
+                if (this.type === 'Earth') {
+                    const grad = ctx.createRadialGradient(-this.size/3, -this.size/3, this.size/10, 0, 0, this.size);
+                    grad.addColorStop(0, '#4ade80'); grad.addColorStop(0.5, '#3b82f6'); grad.addColorStop(1, '#1e3a8a');
+                    ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(0, 0, this.size, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = 'rgba(255,255,255,0.3)'; ctx.beginPath(); ctx.ellipse(this.size/4, 0, this.size/2, this.size/4, 0, 0, Math.PI*2); ctx.fill();
+                } 
+                else if (this.type === 'Jupiter') {
+                    const grad = ctx.createRadialGradient(-this.size/3, -this.size/3, this.size/10, 0, 0, this.size);
+                    grad.addColorStop(0, '#fcd34d'); grad.addColorStop(0.5, '#d97706'); grad.addColorStop(1, '#78350f');
+                    ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(0, 0, this.size, 0, Math.PI * 2); ctx.fill();
+                    ctx.strokeStyle = 'rgba(120, 53, 15, 0.5)'; ctx.lineWidth = 1.5;
+                    ctx.beginPath(); ctx.moveTo(-this.size, -this.size/3); ctx.lineTo(this.size, -this.size/3); ctx.stroke();
+                    ctx.beginPath(); ctx.moveTo(-this.size, this.size/3); ctx.lineTo(this.size, this.size/3); ctx.stroke();
+                    ctx.fillStyle = '#b91c1c'; ctx.beginPath(); ctx.ellipse(this.size/3, this.size/4, this.size/3, this.size/5, 0, 0, Math.PI*2); ctx.fill();
+                }
+                else if (this.type === 'Saturn') {
+                    ctx.beginPath(); ctx.ellipse(0, 0, this.size * 1.8, this.size * 0.4, Math.PI/6, Math.PI, Math.PI*2);
+                    ctx.strokeStyle = '#a3a3a3'; ctx.lineWidth = 3; ctx.stroke();
+                    const grad = ctx.createRadialGradient(-this.size/3, -this.size/3, this.size/10, 0, 0, this.size);
+                    grad.addColorStop(0, '#fef08a'); grad.addColorStop(0.5, '#ca8a04'); grad.addColorStop(1, '#713f12');
+                    ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(0, 0, this.size, 0, Math.PI * 2); ctx.fill();
+                    ctx.beginPath(); ctx.ellipse(0, 0, this.size * 1.8, this.size * 0.4, Math.PI/6, 0, Math.PI);
+                    ctx.strokeStyle = '#d4d4d4'; ctx.lineWidth = 3; ctx.stroke();
+                }
+                else if (this.type === 'Uranus') {
+                    const grad = ctx.createRadialGradient(-this.size/3, -this.size/3, this.size/10, 0, 0, this.size);
+                    grad.addColorStop(0, '#67e8f9'); grad.addColorStop(0.5, '#0891b2'); grad.addColorStop(1, '#164e63');
+                    ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(0, 0, this.size, 0, Math.PI * 2); ctx.fill();
+                    ctx.beginPath(); ctx.ellipse(0, 0, this.size * 0.4, this.size * 1.8, 0, 0, Math.PI*2);
+                    ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 1.5; ctx.stroke();
+                }
+                else if (this.type === 'Mars') {
+                    const grad = ctx.createRadialGradient(-this.size/3, -this.size/3, this.size/10, 0, 0, this.size);
+                    grad.addColorStop(0, '#fca5a5'); grad.addColorStop(0.5, '#dc2626'); grad.addColorStop(1, '#7f1d1d');
+                    ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(0, 0, this.size, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.beginPath(); ctx.arc(0, -this.size * 0.8, this.size/3, 0, Math.PI*2); ctx.fill();
+                }
+
+                ctx.restore();
+            }
+        }
+
+        function initParticles() {
+            particles = []; planets = [];
+            for (let i = 0; i < 400; i++) particles.push(new Particle());
+            for (let i = 0; i < 5; i++) {
+                const p = new Planet();
+                p.y = -200 - (i * 400); 
+                planets.push(p);
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+            
+            ctx.save(); ctx.translate(cx, cy); ctx.scale(1, 0.3);
+            const grad = ctx.createRadialGradient(0, 0, 40, 0, 0, 250);
+            grad.addColorStop(0, 'rgba(0, 0, 0, 1)');
+            grad.addColorStop(0.6, 'rgba(255, 255, 255, 0.2)');
+            grad.addColorStop(0.9, 'rgba(255, 255, 255, 0.05)');
+            grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            ctx.beginPath(); ctx.arc(0, 0, 250, 0, Math.PI * 2); ctx.fillStyle = grad; ctx.fill();
+            ctx.restore();
+
+            ctx.beginPath(); ctx.arc(cx, cy, 50, 0, Math.PI * 2); 
+            ctx.fillStyle = '#000'; 
+            ctx.shadowBlur = 60; ctx.shadowColor = 'rgba(255,255,255,0.4)'; 
+            ctx.fill(); ctx.shadowBlur = 0;
+
+            planets.forEach(p => { p.update(); p.draw(); });
+            particles.forEach(p => { p.update(); p.draw(); });
+            
+            requestAnimationFrame(animate);
+        }
+
+        window.addEventListener('resize', resize); resize(); animate();
+
+        // === BARRA DE PROGRESSO ===
+        window.onscroll = function() {
+            var winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            var height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            var scrolled = (winScroll / height) * 100;
+            document.getElementById("scroll-progress").style.width = scrolled + "%";
+        };
+
+        // === CURSOR CUSTOMIZADO ===
+        const cursor = document.getElementById('cursor');
+        const follower = document.getElementById('cursor-follower');
+        let mouseX = 0, mouseY = 0;
+
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX; mouseY = e.clientY;
+            gsap.to(cursor, { x: mouseX, y: mouseY, duration: 0.15, ease: "power2.out" });
+            gsap.to(follower, { x: mouseX, y: mouseY, duration: 0.15, ease: "power2.out" });
+        });
+
+        const interactiveElements = document.querySelectorAll('a, button, input[type="range"], .eclypse-tab, .game-item, .toggle-switch, .feature-card');
+        interactiveElements.forEach(el => {
+            el.addEventListener('mouseenter', () => { cursor.classList.add('active'); follower.classList.add('active'); });
+            el.addEventListener('mouseleave', () => { cursor.classList.remove('active'); follower.classList.remove('active'); });
+        });
+
+        // === UI INTERATIVA ===
+        const tabs = document.querySelectorAll('.eclypse-tab');
+        const panes = document.querySelectorAll('.eclypse-tab-pane');
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                tabs.forEach(t => t.classList.remove('active')); panes.forEach(p => p.classList.remove('active'));
+                tab.classList.add('active'); document.getElementById(`tab-${tab.dataset.target}`).classList.add('active');
+            });
+        });
+
+        const sliders = document.querySelectorAll('.eclypse-slider');
+        sliders.forEach(slider => {
+            slider.addEventListener('input', function() {
+                const value = (this.value - this.min) / (this.max - this.min) * 100;
+                this.style.background = `linear-gradient(to right, #FFF ${value}%, #202020 ${value}%)`;
+            });
+            const value = (slider.value - slider.min) / (slider.max - slider.min) * 100;
+            slider.style.background = `linear-gradient(to right, #FFF ${value}%, #202020 ${value}%)`;
+        });
+
+        const toggles = document.querySelectorAll('.toggle-switch');
+        toggles.forEach(toggle => { toggle.addEventListener('click', () => { toggle.classList.toggle('active'); }); });
+
+        // === DRAG DA JANELA ===
+        const uiWindow = document.getElementById('uiWindow');
+        const dragHandle = document.getElementById('dragHandle');
+        let isDragging = false, startX, startY, initialX, initialY;
+
+        dragHandle.addEventListener('mousedown', (e) => {
+            isDragging = true; startX = e.clientX; startY = e.clientY;
+            const style = window.getComputedStyle(uiWindow);
+            const matrix = new DOMMatrix(style.transform);
+            initialX = matrix.m41; initialY = matrix.m42;
+            uiWindow.style.transition = 'none';
+        });
+
+        window.addEventListener('mousemove', (e) => {
+            if (!isDragging) return;
+            const dx = e.clientX - startX; const dy = e.clientY - startY;
+            uiWindow.style.transform = `translate(${initialX + dx}px, ${initialY + dy}px)`;
+        });
+
+        window.addEventListener('mouseup', () => {
+            if(isDragging) { isDragging = false; uiWindow.style.transition = 'transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275)'; }
+        });
+
+        // === JOGOS (Proxy WSrv.nl para garantir carregamento dos IDs reais) ===
+        const gamesData = [
+            { 
+                name: "FPS Arena de Drop de Itens", 
+                img: "assets/fps-arena.png", 
+                features: ["Aimbot", "Silent Aim", "ESP", "No Recoil", "Hitbox"] 
+            },
+            { 
+                name: "Arena de Combate", 
+                img: "assets/arena-combate.png", 
+                features: ["Aimbot", "ESP", "Fly", "Speed Hack", "Godmode"] 
+            },
+            { 
+                name: "Hypershot", 
+                img: "assets/hypershot.png", 
+                features: ["Silent Aim", "Box ESP", "Health Bars", "Infinite Ammo"] 
+            },
+            { 
+                name: "Bloxstrike", 
+                img: "assets/bloxstrike.png", 
+                features: ["Aimbot", "Tracers", "Skeleton", "No Spread", "Auto Fire"] 
+            },
+            { 
+                name: "Um Toque", 
+                img: "assets/um-toque.png", 
+                features: ["Auto Parry", "Silent Aim", "Hitbox", "Infinite Combo"] 
+            }
+        ];
+
+        const track = document.getElementById('carouselTrack');
+        function createGameItem(game) {
+            const featuresHTML = game.features.map(f => `<span>${f}</span>`).join('');
+            return `
+                <div class="game-item">
+                    <div class="game-card-inner">
+                        <div class="game-card-front">
+                            <img src="${game.img}" alt="${game.name}" class="game-thumb" loading="lazy">
+                            <div class="p-4 flex flex-col items-center justify-center flex-1">
+                                <h4 class="font-display font-bold text-xl text-white leading-tight text-center">${game.name}</h4>
+                                <div class="flex items-center gap-2 text-xs text-green-400 font-medium mt-2">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span> Bypass Ativo
+                                </div>
+                            </div>
+                        </div>
+                        <div class="game-card-back">
+                            <h5 class="text-sm text-gray-400 uppercase tracking-wider mb-4 text-center font-bold">Funções do Game</h5>
+                            <div class="game-features">${featuresHTML}</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        const gamesHTML = gamesData.map(createGameItem).join('');
+        track.innerHTML = gamesHTML + gamesHTML;
+
+        // === ANIMAÇÕES DAS FEATURES (Aimbot Consertado) ===
+        const featureCards = document.querySelectorAll('.feature-card');
+
+        featureCards.forEach(card => {
+            const tags = card.querySelectorAll('.feature-tags span');
+            
+            // Aimbot (Consertado para grudar na cabeça)
+            if(card.querySelector('.aim-scene')) {
+                const tlAim = gsap.timeline({ paused: true });
+                const crosshair = card.querySelector('#aim-crosshair');
+                const lockRing = card.querySelector('#aim-lock-ring');
+                
+                // Coordenadas do container: 220x220. Centro = 110, 110.
+                // A cabeça do dummy está no centro horizontal (110) e um pouco acima do centro (54).
+                // Começa embaixo na direita (200, 200)
+                gsap.set(crosshair, { x: 200, y: 200, opacity: 0 });
+                gsap.set(lockRing, { x: 200, y: 200, scale: 0.5, opacity: 0 });
+
+                tlAim.to(crosshair, { opacity: 1, duration: 0.1 })
+                     // Mira voa e gruda EXATAMENTE na cabeça (x=110, y=54)
+                     .to(crosshair, { x: 110, y: 54, duration: 0.6, ease: "power2.inOut" }) 
+                     .to(lockRing, { x: 110, y: 54, opacity: 1, scale: 1.2, duration: 0.2, ease: "back.out(2)" }, "-=0.1")
+                     .to(lockRing, { scale: 1, duration: 0.1 })
+                     .fromTo(tags, { backgroundColor: "rgba(255,255,255,0.05)", color: "#ccc" }, { backgroundColor: "rgba(255,255,255,0.2)", color: "#fff", stagger: 0.15, duration: 0.3 }, "-=0.1");
+
+                card.addEventListener('mouseenter', () => tlAim.restart());
+                card.addEventListener('mouseleave', () => {
+                    tlAim.pause();
+                    gsap.to([crosshair, lockRing], { opacity: 0, duration: 0.3 });
+                    gsap.to(tags, { backgroundColor: "rgba(255,255,255,0.05)", color: "#ccc", duration: 0.3 });
+                });
+            }
+
+            // Visuals
+            if(card.querySelector('.esp-scene')) {
+                const tlVis = gsap.timeline({ paused: true });
+                const espBox = card.querySelector('.esp-box');
+                const nameTag = card.querySelector('.esp-name');
+                const distTag = card.querySelector('.esp-dist');
+                const healthFill = card.querySelector('.esp-health-fill');
+                const healthBg = card.querySelector('.esp-health-bg');
+                const tracer = card.querySelector('.esp-tracer');
+                const skel = card.querySelector('.esp-skeleton');
+
+                gsap.set(espBox, { clipPath: "inset(0 0 100% 0)", opacity: 0 });
+                gsap.set(nameTag, { opacity: 0, y: 10 });
+                gsap.set(distTag, { opacity: 0, y: 10 });
+                gsap.set(healthBg, { opacity: 0 });
+                gsap.set(healthFill, { scaleY: 0 });
+                gsap.set(tracer, { height: 0, opacity: 0 });
+                gsap.set(skel, { strokeDashoffset: 400 });
+
+                tlVis.to(espBox, { opacity: 1, duration: 0.1 })
+                     .to(espBox, { clipPath: "inset(0 0 0% 0)", duration: 0.5 })
+                     .to(nameTag, { opacity: 1, y: 0, duration: 0.3 }, "-=0.2")
+                     .to(distTag, { opacity: 1, y: 0, duration: 0.3 }, "-=0.2")
+                     .to(tracer, { height: 150, opacity: 1, duration: 0.3 }, "-=0.2")
+                     .to(skel, { strokeDashoffset: 0, duration: 1.2, ease: "power2.inOut" }, "-=0.2")
+                     .to(healthBg, { opacity: 1, duration: 0.1 }, "-=1")
+                     .to(healthFill, { scaleY: 1, duration: 0.8, ease: "power1.inOut" }, "-=0.9")
+                     .fromTo(tags, { backgroundColor: "rgba(255,255,255,0.05)", color: "#ccc" }, { backgroundColor: "rgba(255,255,255,0.2)", color: "#fff", stagger: 0.15, duration: 0.3 }, "-=0.8");
+
+                card.addEventListener('mouseenter', () => tlVis.restart());
+                card.addEventListener('mouseleave', () => {
+                    tlVis.pause();
+                    gsap.to([espBox, nameTag, distTag, tracer, skel, healthBg], { opacity: 0, duration: 0.3 });
+                    gsap.to(healthFill, { scaleY: 0, duration: 0.3 });
+                    gsap.to(tags, { backgroundColor: "rgba(255,255,255,0.05)", color: "#ccc", duration: 0.3 });
+                });
+            }
+
+            // Utility
+            if(card.querySelector('.util-scene')) {
+                const tlUtil = gsap.timeline({ paused: true });
+                const miniUi = card.querySelector('.mini-ui');
+                const miniToggles = card.querySelectorAll('.mini-ui-toggle');
+
+                gsap.set(miniUi, { y: 50, opacity: 0 });
+                gsap.set(miniToggles, { backgroundColor: "#222", borderColor: "#333" });
+
+                tlUtil.to(miniUi, { y: 0, opacity: 1, duration: 0.6, ease: "power3.out" })
+                      .to(miniToggles, { backgroundColor: "#FFF", borderColor: "#FFF", duration: 0.3, stagger: 0.3 }, "-=0.3")
+                      .fromTo(tags, { backgroundColor: "rgba(255,255,255,0.05)", color: "#ccc" }, { backgroundColor: "rgba(255,255,255,0.2)", color: "#fff", stagger: 0.15, duration: 0.3 }, "-=0.8");
+
+                card.addEventListener('mouseenter', () => tlUtil.restart());
+                card.addEventListener('mouseleave', () => {
+                    tlUtil.pause();
+                    gsap.to(miniUi, { y: 50, opacity: 0, duration: 0.3 });
+                    gsap.to(tags, { backgroundColor: "rgba(255,255,255,0.05)", color: "#ccc", duration: 0.3 });
+                });
+            }
+        });
+
+        // === SMOOTH SCROLL ===
+        const lenis = new Lenis({ duration: 1.5, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), direction: 'vertical', gestureDirection: 'vertical', smooth: true, mouseMultiplier: 1.2, smoothTouch: false, touchMultiplier: 2, infinite: false });
+        function raf(time) { lenis.raf(time); requestAnimationFrame(raf); } requestAnimationFrame(raf);
+
+        // === GSAP ANIMATIONS (Gerais) ===
+        gsap.registerPlugin(ScrollTrigger);
+
+        const tl = gsap.timeline();
+        tl.to(".mask-text", { clipPath: "polygon(0 0, 100% 0, 100% 100%, 0 100%)", duration: 1.5, ease: "power4.out", delay: 0.2 })
+          .from(".hero-text .fade-up", { y: 40, opacity: 0, duration: 1, stagger: 0.15, ease: "power3.out" }, "-=1.2")
+          .from("#ui-container", { y: 100, opacity: 0, rotateX: 30, duration: 1.5, ease: "power4.out" }, "-=1.2");
+
+        gsap.to("#uiWindow", { y: "-=10", duration: 3, repeat: -1, yoyo: true, ease: "sine.inOut", delay: 2 });
+
+        const container = document.getElementById('ui-container');
+        container.addEventListener('mousemove', (e) => {
+            if(isDragging) return;
+            const rect = container.getBoundingClientRect();
+            const x = (e.clientX - rect.left) / rect.width - 0.5;
+            const y = (e.clientY - rect.top) / rect.height - 0.5;
+            gsap.to("#uiWindow", { rotationY: x * 20, rotationX: -y * 20, transformPerspective: 1000, duration: 0.5, ease: "power2.out" });
+        });
+        container.addEventListener('mouseleave', () => {
+            if(isDragging) return;
+            gsap.to("#uiWindow", { rotationY: 0, rotationX: 0, duration: 1, ease: "power3.out" });
+        });
+
+        const magneticBtns = document.querySelectorAll('.magnetic-btn');
+        magneticBtns.forEach(btn => {
+            btn.addEventListener('mousemove', (e) => {
+                const rect = btn.getBoundingClientRect();
+                const x = e.clientX - rect.left - rect.width / 2;
+                const y = e.clientY - rect.top - rect.height / 2;
+                gsap.to(btn, { x: x * 0.3, y: y * 0.3, duration: 0.4, ease: "power2.out" });
+            });
+            btn.addEventListener('mouseleave', () => { gsap.to(btn, { x: 0, y: 0, duration: 0.7, ease: "elastic.out(1, 0.3)" }); });
+        });
+
+        const revealElements = document.querySelectorAll('.reveal');
+        revealElements.forEach((el) => {
+            gsap.from(el, { y: 50, opacity: 0, duration: 1, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 85%", toggleActions: "play none none none" } });
+        });
+
+        const copyBtn = document.getElementById('copyBtn');
+        const luaCode = document.getElementById('luaCode').innerText;
+        copyBtn.addEventListener('click', () => {
+            navigator.clipboard.writeText(luaCode).then(() => {
+                const originalHTML = copyBtn.innerHTML;
+                copyBtn.innerHTML = '<i class="ph ph-check text-green-500"></i> <span class="text-green-500">Copiado!</span>';
+                setTimeout(() => { copyBtn.innerHTML = originalHTML; }, 2000);
+            });
+        });
+
+        const header = document.querySelector('header');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                header.classList.add('bg-background/95', 'backdrop-blur-xl', 'shadow-lg', 'shadow-white/5');
+                header.classList.remove('bg-background/80', 'backdrop-blur-md');
+            } else {
+                header.classList.remove('bg-background/95', 'backdrop-blur-xl', 'shadow-lg', 'shadow-white/5');
+                header.classList.add('bg-background/80', 'backdrop-blur-md');
+            }
+        });
+
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if(target) { lenis.scrollTo(target, { offset: -80 }); }
+            });
+        });
+    </script>
+</body>
+</html>
+
+
