@@ -269,6 +269,7 @@
                 <a href="#features" class="hover:text-white transition-colors">Features</a>
                 <a href="#loader" class="hover:text-white transition-colors">Loader</a>
                 <a href="#faq" class="hover:text-white transition-colors">FAQ</a>
+                <a href="#dashboard" class="hover:text-white transition-colors">Dashboard</a>
             </nav>
 
             <div class="flex items-center gap-4">
@@ -288,7 +289,7 @@
             <div class="hero-text relative z-20">
                 <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 mb-6 fade-up">
                     <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
-                    <span class="text-xs font-medium tracking-wider text-text-secondary uppercase">Live: 12,450 Users Online</span>
+                    <span class="text-xs font-medium tracking-wider text-text-secondary uppercase"><span id="live-executions">—</span> Live Executions Online</span>
                 </div>
                 
                 <h1 class="font-display font-extrabold leading-[0.9] tracking-tighter mb-6 mask-text text-transparent bg-clip-text bg-gradient-to-b from-white to-gray-500">
@@ -687,6 +688,22 @@
         </div>
     </section>
 
+
+    <section id="dashboard" class="py-24 relative z-20 bg-[#050505] border-t border-white/5">
+      <div class="max-w-7xl mx-auto px-6">
+        <div class="mb-12"><p class="text-xs tracking-[.25em] uppercase text-gray-500 mb-3">ECLYPSE ACCOUNT</p><h2 class="font-display font-bold text-white text-4xl mb-3">User Dashboard</h2><p class="text-text-secondary max-w-2xl">Seu painel pessoal, sem exigir cadastro. Os dados abaixo ficam salvos apenas neste navegador.</p></div>
+        <div class="grid lg:grid-cols-3 gap-5 mb-12">
+          <article class="rounded-2xl border border-white/10 bg-[#0b0b0b] p-6"><div class="text-xs text-gray-400 uppercase tracking-widest mb-5">Perfil local</div><div class="text-white text-2xl font-bold mb-2">Guest User</div><p class="text-xs text-gray-500 mb-4">ID deste navegador</p><code id="dashboard-user-id" class="text-xs text-gray-300 break-all">Gerando ID...</code></article>
+          <article class="rounded-2xl border border-white/10 bg-[#0b0b0b] p-6"><div class="text-xs text-gray-400 uppercase tracking-widest mb-5">Atividade do site</div><div id="dashboard-visits" class="text-white text-4xl font-bold mb-2">0</div><p class="text-xs text-gray-500">Visitas neste navegador — não representa execuções do script</p></article>
+          <article class="rounded-2xl border border-white/10 bg-[#0b0b0b] p-6"><div class="text-xs text-gray-400 uppercase tracking-widest mb-5">Live Executions Online</div><div id="dashboard-executions" class="text-white text-4xl font-bold mb-2">—</div><p id="telemetry-status" class="text-xs text-amber-300">Telemetry server not connected</p></article>
+        </div>
+        <div class="rounded-2xl border border-white/10 bg-[#090909] p-7 md:p-9">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6"><div><p class="text-xs tracking-[.2em] uppercase text-gray-500 mb-2">COMMUNITY</p><h3 class="font-display text-2xl font-bold text-white">Global Rankings</h3></div><span class="text-xs px-3 py-2 rounded-full border border-amber-400/20 text-amber-200">Awaiting verified online data</span></div>
+          <div class="rounded-xl border border-dashed border-white/10 bg-black/40 p-8 text-center"><i class="ph ph-trophy text-4xl text-gray-500"></i><h4 class="text-white font-bold mt-3 mb-2">Global leaderboard is not connected yet</h4><p class="text-sm text-gray-500 max-w-xl mx-auto">Os rankings serão exibidos quando o servidor de contas e estatísticas estiver configurado. Nenhum ranking ou usuário fictício será mostrado.</p></div>
+        </div>
+      </div>
+    </section>
+
     <!-- FOOTER -->
     <footer id="community" class="relative pt-24 pb-12 overflow-hidden bg-[#020202]">
         <div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-white/5 blur-[100px] rounded-full pointer-events-none"></div>
@@ -715,23 +732,23 @@
                     <ul class="space-y-2 text-sm text-text-secondary">
                         <li><a href="https://discord.gg/YyV2WkWTKc" target="_blank" class="hover:text-white transition-colors">Central de Ajuda (Discord)</a></li>
                         <li><a href="#faq" class="hover:text-white transition-colors">FAQ / Dúvidas</a></li>
-                        <li><a href="https://discord.gg/YyV2WkWTKc" target="_blank" class="hover:text-white transition-colors">Status da Rede</a></li>
+                        <li><a href="#dashboard" class="hover:text-white transition-colors">Status da Rede</a></li>
                     </ul>
                 </div>
                 <div>
                     <h4 class="font-display font-bold text-white mb-4">Comunidade</h4>
                     <ul class="space-y-2 text-sm text-text-secondary">
                         <li><a href="https://discord.gg/YyV2WkWTKc" target="_blank" class="hover:text-white transition-colors">Servidor Discord</a></li>
-                        <li><a href="#home" class="hover:text-white transition-colors">Rankings Globais</a></li>
-                        <li><a href="#home" class="hover:text-white transition-colors">Dashboard do Usuário</a></li>
+                        <li><a href="#dashboard" class="hover:text-white transition-colors">Rankings Globais</a></li>
+                        <li><a href="#dashboard" class="hover:text-white transition-colors">Dashboard do Usuário</a></li>
                     </ul>
                 </div>
                 <div>
                     <h4 class="font-display font-bold text-white mb-4">Legal</h4>
                     <ul class="space-y-2 text-sm text-text-secondary">
-                        <li><a href="#" class="hover:text-white transition-colors">Termos de Serviço</a></li>
-                        <li><a href="#" class="hover:text-white transition-colors">Política de Privacidade</a></li>
-                        <li><a href="#" class="hover:text-white transition-colors">Reembolsos</a></li>
+                        <li><a href="./terms.html" class="hover:text-white transition-colors">Termos de Serviço</a></li>
+                        <li><a href="./privacy.html" class="hover:text-white transition-colors">Política de Privacidade</a></li>
+                        <li><a href="./refunds.html" class="hover:text-white transition-colors">Reembolsos</a></li>
                     </ul>
                 </div>
             </div>
@@ -746,6 +763,33 @@
     </footer>
 
     <script>
+
+        // === LOCAL DASHBOARD + TELEMETRY ===
+        (() => {
+          const key='eclypse_dashboard_v1'; let data={};
+          try { data=JSON.parse(localStorage.getItem(key)||'{}'); } catch(e) { data={}; }
+          if(!data.id) data.id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'ECL-'+Math.random().toString(36).slice(2,12).toUpperCase();
+          data.visits=(Number(data.visits)||0)+1; localStorage.setItem(key,JSON.stringify(data));
+          const id=document.getElementById('dashboard-user-id'); if(id) id.textContent=data.id;
+          const visits=document.getElementById('dashboard-visits'); if(visits) visits.textContent=data.visits.toLocaleString('en-US');
+          const API_BASE=window.ECLYPSE_TELEMETRY_API||'';
+          async function refreshTelemetry(){
+            const status=document.getElementById('telemetry-status');
+            if(!API_BASE){ if(status) status.textContent='Telemetry server not connected — execution count unavailable'; return; }
+            try {
+              const response=await fetch(API_BASE.replace(/\/$/, '')+'/stats',{cache:'no-store'});
+              if(!response.ok) throw new Error('HTTP '+response.status);
+              const stats=await response.json();
+              if(!Number.isFinite(Number(stats.executions))) throw new Error('Invalid stats response');
+              const n=Number(stats.executions).toLocaleString('en-US');
+              const a=document.getElementById('live-executions'),b=document.getElementById('dashboard-executions');
+              if(a) a.textContent=n; if(b) b.textContent=n;
+              if(status) status.textContent='Connected · live server data';
+            } catch(e){ if(status) status.textContent='Telemetry unavailable — '+e.message; }
+          }
+          refreshTelemetry(); if(API_BASE) setInterval(refreshTelemetry,30000);
+        })();
+
         // === FUNDO BURACO NEGRO ===
         const canvas = document.getElementById('blackhole-canvas');
         const ctx = canvas.getContext('2d');
