@@ -982,27 +982,27 @@
         const gamesData = [
             { 
                 name: "FPS Arena de Drop de Itens", 
-                img: "assets/fps-arena.jpg", 
+                img: "https://raw.githubusercontent.com/Finalsher011/Finalsher011.github.io/main/assets/fps-arena.jpg", 
                 features: ["Aimbot", "Silent Aim", "ESP", "No Recoil", "Hitbox"] 
             },
             { 
                 name: "Arena de Combate", 
-                img: "assets/arena-combate.jpg", 
+                img: "https://raw.githubusercontent.com/Finalsher011/Finalsher011.github.io/main/assets/arena-combate.jpg", 
                 features: ["Aimbot", "ESP", "Fly", "Speed Hack", "Godmode"] 
             },
             { 
                 name: "Hypershot", 
-                img: "assets/hypershot.jpg", 
+                img: "https://raw.githubusercontent.com/Finalsher011/Finalsher011.github.io/main/assets/hypershot.jpg", 
                 features: ["Silent Aim", "Box ESP", "Health Bars", "Infinite Ammo"] 
             },
             { 
                 name: "Bloxstrike", 
-                img: "assets/bloxstrike.jpg", 
+                img: "https://raw.githubusercontent.com/Finalsher011/Finalsher011.github.io/main/assets/bloxstrike.jpg", 
                 features: ["Aimbot", "Tracers", "Skeleton", "No Spread", "Auto Fire"] 
             },
             { 
                 name: "Um Toque", 
-                img: "assets/um-toque.jpg", 
+                img: "https://raw.githubusercontent.com/Finalsher011/Finalsher011.github.io/main/assets/um-toque.jpg", 
                 features: ["Auto Parry", "Silent Aim", "Hitbox", "Infinite Combo"] 
             }
         ];
@@ -1014,7 +1014,7 @@
                 <div class="game-item">
                     <div class="game-card-inner">
                         <div class="game-card-front">
-                            <img src="${game.img}" alt="${game.name}" class="game-thumb" loading="lazy">
+                            <img src="${game.img}" alt="${game.name}" class="game-thumb" loading="eager" decoding="async" referrerpolicy="no-referrer">
                             <div class="p-4 flex flex-col items-center justify-center flex-1">
                                 <h4 class="font-display font-bold text-xl text-white leading-tight text-center">${game.name}</h4>
                                 <div class="flex items-center gap-2 text-xs text-green-400 font-medium mt-2">
