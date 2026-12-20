@@ -1,0 +1,27 @@
+FEZYN ROBLOX ARCHITECT - SERVER RUNTIME v0.1
+
+INSTALACAO
+1. Abra seu projeto no Roblox Studio.
+2. Em Explorer, abra ServerScriptService.
+3. Crie um Script chamado FEZYN_Runtime.
+4. Cole o conteudo de FEZYN_ROBLOX_ARCHITECT_SERVER.lua.
+5. Inicie um teste com Play.
+
+COMANDOS NO CHAT
+/fezyn npc R6 Guarda
+/fezyn npc R15 Soldado
+
+O QUE ESTA VERSAO FAZ
+- Cria NPCs R6/R15 no Workspace/FEZYN_NPCs.
+- Limita a quantidade a 20 NPCs.
+- Posiciona o NPC perto do jogador que enviou o comando.
+
+LIMITACOES
+- Esta versao nao inclui IA de perseguicao, dialogo, animacoes customizadas,
+  painel de IA nem analise automatica de arquivos.
+- Nao foi executada no Roblox Studio nesta sessao.
+- Este e um Script de servidor, nao um LocalScript.
+- Nao usa loadstring. Para carregar codigo remoto, primeiro e necessario
+  hospedar a fonte em um repositorio sob seu controle e revisar o conteudo.
+- Nao cole codigo remoto desconhecido em loadstring: isso permite executar
+  qualquer codigo que o servidor receba.
