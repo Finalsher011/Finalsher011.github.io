@@ -1,5 +1,0 @@
-# Segredos e dados locais do FEZYN Bridge
-bridge/.env
-bridge/.bridge-token
-bridge/data/
-node_modules/

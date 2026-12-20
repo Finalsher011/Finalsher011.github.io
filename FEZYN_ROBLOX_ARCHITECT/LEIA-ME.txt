@@ -1,163 +1,35 @@
-FEZYN ROBLOX ARCHITECT — v1.0
-================================
+FEZYN ROBLOX ARCHITECT v0.2
 
-Este diretório preserva o runtime de chat anterior e adiciona uma integração local real entre o FEZYN AI, um aplicativo de desenvolvimento e um plugin autorizado do Roblox Studio.
+Chat construtor para uso no seu próprio projeto Roblox Studio.
 
-ARQUITETURA
------------
+IMPORTANTE
+Esta versão NÃO é um script para executor e não deve ser iniciada por loadstring(game:HttpGet(...))(). O código é dividido entre servidor e cliente para que o servidor valide cada pedido antes de criar objetos.
 
-1. app/index.html
-   Interface local premium com chat livre, editor Luau, numeração de linhas, realce básico de sintaxe, histórico visual, revisão e controles de aplicação.
+INSTALAÇÃO
+1. Abra seu projeto no Roblox Studio.
+2. Em ServerScriptService, crie um Script chamado FEZYN_ROBLOX_ARCHITECT_SERVER e cole o conteúdo de FEZYN_ROBLOX_ARCHITECT_SERVER.lua.
+3. Em StarterPlayer > StarterPlayerScripts, crie um LocalScript chamado FEZYN_ROBLOX_ARCHITECT_CHAT e cole o conteúdo de FEZYN_ROBLOX_ARCHITECT_CHAT.client.lua.
+4. Clique em Play. O menu FEZYN aparece na tela.
 
-2. bridge/server.mjs
-   Aplicativo local Node.js. Serve a interface, mantém memória e auditoria locais, integra um provedor compatível com OpenAI Chat Completions e entrega tarefas ao plugin.
+PEDIDOS RECONHECIDOS
+- crie um NPC R15 chamado Guarda
+- crie um NPC R6 chamado Soldado
+- construa uma plataforma
+- crie um bloco
+- crie uma parede
+- crie uma esfera
+- crie uma rampa
+- ajuda
 
-3. bridge/protocol.mjs
-   Valida caminhos, classes, limites, operações e versões originais dos scripts para evitar sobrescritas silenciosas.
+O interpretador desta versão é local e limitado aos tipos de criação listados; ele não é um modelo de IA generativa e não inventa sistemas complexos a partir de qualquer frase. A lista pode ser ampliada com novas ações validadas no servidor.
 
-4. plugin/FEZYN_Studio_Plugin.lua
-   Plugin do Studio. Faz inventário do projeto, recebe tarefas autorizadas e aplica alterações no DataModel em modo Edit, usando ScriptEditorService e ChangeHistoryService.
+SEGURANÇA E LIMITES
+- O servidor é a autoridade: o cliente só envia texto e não escolhe classes arbitrárias, tamanhos livres ou caminhos de instâncias.
+- Somente o criador de uma experiência individual pode usar a ferramenta em um servidor publicado. No Studio, ela fica liberada para testes.
+- Em experiência de grupo, adicione seu UserId em ADMIN_USER_IDS no Script do servidor, por exemplo: [123456789] = true.
+- Limites atuais: 20 NPCs, 60 construções, 240 caracteres por pedido e intervalo mínimo de 1,5 segundo entre pedidos.
+- NPCs e construções ficam em Workspace/FEZYN_NPCs e Workspace/FEZYN_Builds.
 
-5. bridge/protocol.test.mjs
-   Testes automatizados das regras de validação do protocolo.
-
-Os arquivos FEZYN_ROBLOX_ARCHITECT_CHAT.client.lua e FEZYN_ROBLOX_ARCHITECT_SERVER.lua foram preservados. Eles formam o runtime antigo dentro de uma experiência em Play. Não são o novo plugin e não conectam o Studio ao chat local.
-
-REQUISITOS
-----------
-
-- Windows, macOS ou Linux.
-- Node.js 20 ou superior.
-- Roblox Studio atualizado.
-- Um endpoint de IA compatível com POST /v1/chat/completions e um modelo habilitado nesse endpoint.
-- Acesso local ao computador em que o Roblox Studio está aberto.
-
-INSTALAR O FEZYN BRIDGE
------------------------
-
-1. Baixe ou clone o repositório e abra a pasta FEZYN_ROBLOX_ARCHITECT.
-2. Entre em bridge.
-3. Copie .env.example para .env.
-4. Edite bridge/.env e configure o provedor:
-
-   OPENAI_API_KEY=sua-chave
-   OPENAI_BASE_URL=https://api.openai.com/v1
-   OPENAI_MODEL=nome-do-modelo
-
-   O endpoint precisa oferecer a rota /chat/completions no formato compatível com OpenAI. Não coloque a chave em app/index.html, no plugin ou no GitHub.
-
-5. Para um endpoint local compatível que não exige chave, use a URL local dele em OPENAI_BASE_URL, deixe OPENAI_API_KEY vazio e defina OPENAI_AUTH_DISABLED=true.
-6. Abra um terminal na pasta bridge e execute:
-
-   npm test
-   npm start
-
-7. Abra http://127.0.0.1:32145 no navegador.
-
-O servidor escuta exclusivamente em 127.0.0.1. Não altere HOST para 0.0.0.0 nem encaminhe essa porta para a internet. Na primeira inicialização, o terminal mostra o token de pareamento. O token fica salvo localmente em bridge/.bridge-token, arquivo ignorado pelo Git.
-
-INSTALAR O PLUGIN NO ROBLOX STUDIO
-----------------------------------
-
-1. Abra o projeto correto no Roblox Studio.
-2. Crie temporariamente um Script no ServerStorage.
-3. Abra plugin/FEZYN_Studio_Plugin.lua no editor de texto e copie todo o conteúdo para esse Script temporário.
-4. Com o Script selecionado no Explorer, abra a aba Plugins e escolha Save as Local Plugin.
-5. Salve o plugin. O FEZYN AI deve aparecer na barra Plugins.
-6. Remova o Script temporário que foi usado para salvar o plugin do DataModel do seu jogo. A cópia que roda como plugin é a instalada localmente pelo Studio.
-7. Clique no botão FEZYN AI para abrir o painel.
-8. Em Endereço Local, mantenha http://127.0.0.1:32145.
-9. Cole o token exibido no terminal do Bridge e clique em Salvar Conexão.
-10. Caso o Studio solicite permissão para o plugin comunicar com 127.0.0.1, revise o endereço e permita a comunicação local.
-
-O plugin usa plugin:SetSetting para guardar URL e token nas configurações locais do plugin. Se o token for apagado, consulte bridge/.bridge-token e cole-o novamente.
-
-USAR CHAT E EXECUTION CENTER
-----------------------------
-
-1. Inicie o Bridge antes de abrir o aplicativo.
-2. Abra o projeto no Roblox Studio e deixe o plugin FEZYN conectado.
-3. O painel do plugin atualiza o inventário periodicamente. Também é possível clicar em Analisar Projeto.
-4. No chat local do FEZYN, descreva livremente a funcionalidade desejada.
-5. A IA recebe o inventário e os trechos de scripts disponíveis e devolve uma explicação, etapas e arquivos propostos.
-6. Os scripts aparecem no Execution Center. Selecione arquivos, revise o caminho, a classe e o código e edite manualmente quando necessário.
-7. Para criação manual, escreva o código, escolha o serviço/caminho, a classe e a operação Criar ou Atualizar.
-8. Clique em Aplicar no Studio somente depois de revisar a proposta.
-9. O plugin valida cada operação novamente, aplica em lote e retorna o resultado ao Bridge. O painel mostra o estado verdadeiro da operação.
-10. As alterações são registradas no Undo/Redo do Studio.
-
-OPERAÇÕES SUPORTADAS NESTA VERSÃO
----------------------------------
-
-Scripts:
-- Criar Script, LocalScript e ModuleScript.
-- Atualizar um script existente quando o inventário contém seu código original e ele não mudou desde a análise.
-- Criar pastas intermediárias ausentes para organizar o caminho de um script.
-
-Objetos:
-- Criar Folder.
-- Criar RemoteEvent.
-- Criar Part ou WedgePart com formato, tamanho, posição, material e cor dentro dos limites validados.
-
-Serviços raiz permitidos:
-Workspace, ReplicatedStorage, ServerScriptService, ServerStorage, StarterGui, StarterPack e StarterPlayer.
-
-Limites do protocolo:
-- Até 12 scripts e 12 operações de objeto (20 operações no total).
-- Fonte de cada script limitada a 120.000 caracteres.
-- Part com dimensões entre 1 e 200 studs e posição limitada a +/-10.000.
-- Não existe exclusão automática de instâncias.
-- Não existe execução arbitrária de código pelo plugin.
-
-SEGURANÇA E PRIVACIDADE
------------------------
-
-- O Bridge escuta somente loopback (127.0.0.1).
-- O plugin aceita apenas localhost/127.0.0.1 e exige token bearer.
-- O token não é retornado pela API de status.
-- Os caminhos e classes são validados no Bridge e novamente no plugin.
-- Criações não sobrescrevem objetos que já existem.
-- Atualizações de script usam comparação do código original (optimistic concurrency). Se o script mudou, a atualização é recusada.
-- Alterações são registradas com ChangeHistoryService. Um erro em lote cancela o lote para permitir reversão.
-- O plugin bloqueia aplicação quando o Studio está em Play/Test. Ele altera o DataModel aberto em modo Edit.
-- O plugin não usa injeção, exploits, loadstring, comandos de executor ou acesso a servidores publicados.
-- O Bridge salva memória de conversa em bridge/data/conversation.json e auditoria em bridge/data/audit.jsonl. Esses dados ficam no seu computador e são ignorados pelo Git.
-- O inventário de scripts é enviado do plugin ao Bridge local. Quando você envia uma mensagem ao motor de IA, o Bridge encaminha o contexto do projeto ao endpoint de IA configurado. Use somente um provedor em que você confie.
-
-TESTES E LIMITAÇÕES
--------------------
-
-Execute npm test dentro de bridge para verificar as regras do protocolo. Esses testes cobrem validação de caminhos, criação, atualização com versão esperada e limites de objetos.
-
-A validação automatizada do protocolo não substitui um teste dentro do Roblox Studio. A instalação do plugin, a permissão HTTP local e a aplicação no seu projeto precisam ser verificadas no seu Studio.
-
-Limitações atuais:
-- O provedor de IA e a chave são configurados pelo usuário; nenhuma chave é incluída no repositório.
-- O modelo precisa retornar JSON estruturado válido no formato descrito no Bridge.
-- O inventário limita a análise a 2.500 objetos, 70 scripts e 140 KB totais de fonte (até 24 KB por script). Scripts excedentes ou truncados exigem análise direcionada.
-- Atualizações de script são suportadas; edição arbitrária de propriedades e remoção de objetos ainda não são operações disponíveis.
-- O plugin modifica o projeto aberto no Studio. Não altera um servidor de jogo publicado ou uma sessão de outro usuário.
-- O editor possui numeração de linhas e destaque Luau básico integrado, não é um depurador nem substitui o analisador oficial do Studio.
-
-DOCUMENTAÇÃO OFICIAL
---------------------
-
-Roblox Studio Plugins:
-https://create.roblox.com/docs/studio/plugins
-
-Studio Widgets:
-https://create.roblox.com/docs/studio/build-studio-widgets
-
-ScriptEditorService:
-https://create.roblox.com/docs/reference/engine/classes/ScriptEditorService
-
-ChangeHistoryService:
-https://create.roblox.com/docs/reference/engine/classes/ChangeHistoryService
-
-HttpService — uso em plugins e comunicação local:
-https://create.roblox.com/docs/cloud-services/http-service
-
-VERSÃO ANTERIOR
----------------
-
-Os scripts de runtime v0.2 foram mantidos sem substituição. Instale-os somente se também desejar o chat simples dentro do jogo. Para desenvolver no projeto aberto do Studio, use o novo Bridge + Studio Plugin descritos acima.
+ARQUIVOS
+- FEZYN_ROBLOX_ARCHITECT_SERVER.lua: Script de servidor.
+- FEZYN_ROBLOX_ARCHITECT_CHAT.client.lua: interface de chat.
