@@ -81,7 +81,7 @@ export function buildOperations(files, snapshot, objects = []) {
 
     const mode = file.mode === "update" ? "update" : "create";
     const existing = existingScripts.get(path);
-    if (mode === "create" && existing) throw new Error(path + " já existe no projeto. Solicite uma atualização em vez de criar outro script.");
+    if (mode === "create" && (existing || existingObjects.has(path))) throw new Error(path + " já existe no projeto. Solicite uma atualização em vez de criar outro script.");
     if (mode === "update" && !existing) throw new Error(path + " não foi encontrado no último inventário do Studio.");
     if (mode === "update" && existing.className !== className) throw new Error("A classe atual de " + path + " não corresponde à classe proposta.");
     if (mode === "update" && typeof existing.source !== "string") throw new Error("O código original de " + path + " não está disponível no inventário. Faça uma nova análise no Studio.");

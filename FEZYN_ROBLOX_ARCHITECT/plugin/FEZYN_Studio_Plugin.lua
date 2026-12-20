@@ -552,6 +552,9 @@ local function applyJob(job: any)
         if not finishOk then
             ok = false
             failure = finishError
+            pcall(function()
+                ChangeHistoryService:FinishRecording(recordingId, Enum.FinishRecordingOperation.Cancel)
+            end)
         end
     else
         pcall(function()

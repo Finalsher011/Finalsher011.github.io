@@ -64,3 +64,16 @@ test("valida criacao de pasta, RemoteEvent e Part com limites", () => {
     { type: "createPart", path: "Workspace/Build/TooLarge", size: { x: 500, y: 4, z: 4 } }
   ]));
 });
+
+test("não permite criar script no caminho ocupado por outro objeto", () => {
+  const snapshot = {
+    scripts: [],
+    objects: [{ path: "Workspace/ExistingFolder", className: "Folder" }]
+  };
+  assert.throws(() => buildOperations([{
+    path: "Workspace/ExistingFolder",
+    className: "Script",
+    mode: "create",
+    source: "print('x')"
+  }], snapshot));
+});
