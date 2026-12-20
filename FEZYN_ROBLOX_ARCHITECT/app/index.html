@@ -427,7 +427,7 @@
         files[state.activeFile].path = $("scriptPath").value.trim();
         files[state.activeFile].className = $("scriptClass").value;
         files[state.activeFile].mode = $("scriptMode").value;
-      } else if ($("codeInput").value.trim()) {
+      } else if ($("codeInput").value.trim() && state.objects.length === 0) {
         files = [{
           path: $("scriptPath").value.trim(),
           className: $("scriptClass").value,
