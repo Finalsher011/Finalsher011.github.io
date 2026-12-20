@@ -1,27 +1,35 @@
-FEZYN ROBLOX ARCHITECT - SERVER RUNTIME v0.1
+FEZYN ROBLOX ARCHITECT v0.2
 
-INSTALACAO
+Chat construtor para uso no seu próprio projeto Roblox Studio.
+
+IMPORTANTE
+Esta versão NÃO é um script para executor e não deve ser iniciada por loadstring(game:HttpGet(...))(). O código é dividido entre servidor e cliente para que o servidor valide cada pedido antes de criar objetos.
+
+INSTALAÇÃO
 1. Abra seu projeto no Roblox Studio.
-2. Em Explorer, abra ServerScriptService.
-3. Crie um Script chamado FEZYN_Runtime.
-4. Cole o conteudo de FEZYN_ROBLOX_ARCHITECT_SERVER.lua.
-5. Inicie um teste com Play.
+2. Em ServerScriptService, crie um Script chamado FEZYN_ROBLOX_ARCHITECT_SERVER e cole o conteúdo de FEZYN_ROBLOX_ARCHITECT_SERVER.lua.
+3. Em StarterPlayer > StarterPlayerScripts, crie um LocalScript chamado FEZYN_ROBLOX_ARCHITECT_CHAT e cole o conteúdo de FEZYN_ROBLOX_ARCHITECT_CHAT.client.lua.
+4. Clique em Play. O menu FEZYN aparece na tela.
 
-COMANDOS NO CHAT
-/fezyn npc R6 Guarda
-/fezyn npc R15 Soldado
+PEDIDOS RECONHECIDOS
+- crie um NPC R15 chamado Guarda
+- crie um NPC R6 chamado Soldado
+- construa uma plataforma
+- crie um bloco
+- crie uma parede
+- crie uma esfera
+- crie uma rampa
+- ajuda
 
-O QUE ESTA VERSAO FAZ
-- Cria NPCs R6/R15 no Workspace/FEZYN_NPCs.
-- Limita a quantidade a 20 NPCs.
-- Posiciona o NPC perto do jogador que enviou o comando.
+O interpretador desta versão é local e limitado aos tipos de criação listados; ele não é um modelo de IA generativa e não inventa sistemas complexos a partir de qualquer frase. A lista pode ser ampliada com novas ações validadas no servidor.
 
-LIMITACOES
-- Esta versao nao inclui IA de perseguicao, dialogo, animacoes customizadas,
-  painel de IA nem analise automatica de arquivos.
-- Nao foi executada no Roblox Studio nesta sessao.
-- Este e um Script de servidor, nao um LocalScript.
-- Nao usa loadstring. Para carregar codigo remoto, primeiro e necessario
-  hospedar a fonte em um repositorio sob seu controle e revisar o conteudo.
-- Nao cole codigo remoto desconhecido em loadstring: isso permite executar
-  qualquer codigo que o servidor receba.
+SEGURANÇA E LIMITES
+- O servidor é a autoridade: o cliente só envia texto e não escolhe classes arbitrárias, tamanhos livres ou caminhos de instâncias.
+- Somente o criador de uma experiência individual pode usar a ferramenta em um servidor publicado. No Studio, ela fica liberada para testes.
+- Em experiência de grupo, adicione seu UserId em ADMIN_USER_IDS no Script do servidor, por exemplo: [123456789] = true.
+- Limites atuais: 20 NPCs, 60 construções, 240 caracteres por pedido e intervalo mínimo de 1,5 segundo entre pedidos.
+- NPCs e construções ficam em Workspace/FEZYN_NPCs e Workspace/FEZYN_Builds.
+
+ARQUIVOS
+- FEZYN_ROBLOX_ARCHITECT_SERVER.lua: Script de servidor.
+- FEZYN_ROBLOX_ARCHITECT_CHAT.client.lua: interface de chat.
